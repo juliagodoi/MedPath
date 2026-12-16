@@ -239,3 +239,32 @@ body #session{top:calc(8px + env(safe-area-inset-top,0px))}
   nav a{flex:1;justify-content:center;gap:4px;padding:10px 2px;font-size:13px;text-align:center}
 }
 
+/* ===== Parte 2: tela Hoje e avisos ===== */
+#mp-toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,16px);max-width:min(92vw,460px);background:var(--t);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:30}
+#mp-toast.show{opacity:1;transform:translate(-50%,0)}
+.hj-head{margin:0 0 14px}.hj-head h1{margin:0}.hj-sub{color:var(--m);text-transform:capitalize}
+.hj-sec h3{display:flex;align-items:center;gap:8px}
+.hj-count{background:var(--bg);border:1px solid var(--b);border-radius:99px;font-size:12px;font-weight:400;padding:0 8px;color:var(--m)}
+.hj-note{margin:0 0 6px;color:var(--m);font-size:13px}
+.hj-more{padding-top:8px}
+.hj-rel{display:inline-flex;align-items:center;gap:6px}
+@media(max-width:800px){#mp-toast{bottom:calc(76px + env(safe-area-inset-bottom,0px))}}
+
+/* ===== Parte 3: diálogo único Registrar ===== */
+dialog.rg-dialog{border:1px solid var(--b);border-radius:14px;background:var(--c);color:var(--t);padding:18px;width:min(560px,94vw);max-height:92dvh;overflow:auto}
+dialog.rg-dialog::backdrop{background:rgba(0,0,0,.45)}
+.rg-intro{margin:6px 0 12px}
+.rg-block{margin-top:14px;padding-top:12px;border-top:1px solid var(--b)}
+.rg-block h4{margin:0 0 8px;font-size:15px}.rg-block h4 small{font-weight:400}
+.rg-wide,.rg-study{grid-column:1/-1}
+.rg-study{min-height:20px}
+.q-log-fields label.rg-check{display:flex;align-items:center;gap:8px;color:var(--t);font-size:14px}
+.rg-check input{width:auto;margin:0}
+.rg-hint{margin:0 0 8px;font-size:13px}
+.rg-err-row{display:grid;grid-template-columns:minmax(0,1fr) 150px 36px;gap:8px;margin-bottom:8px;align-items:center}
+.rg-err-row input,.rg-err-row select{width:100%}
+.rg-adv{margin-top:12px}.rg-adv summary{cursor:pointer;color:var(--m);font-size:13px}
+.rg-adv label{display:block;margin-top:8px;font-size:13px;color:var(--m)}.rg-adv select{width:100%;margin-top:4px}
+#rg_error{min-height:1.4em;margin:10px 0}
+@media(max-width:600px){.rg-err-row{grid-template-columns:minmax(0,1fr) 36px}.rg-err-row select{grid-column:1/2;order:3}}
+
