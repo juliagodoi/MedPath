@@ -6,8 +6,116 @@
   const shortDate = d => fmt(d).slice(0, 5);
   const openLegacy = logQuestions;
 
+  // ---------- Campo de busca no lugar de listas enormes ----------
+  // Esconde o <select> (que continua guardando o valor) e mostra um campo para digitar,
+  // com sugestões filtradas. O restante do app continua lendo/gravando select.value normalmente.
+  window.mpSearchSelect = function (select, opts = {}) {
+    if (!select || select.dataset.searchable) return;
+    select.dataset.searchable = '1';
+    const placeholder = opts.placeholder || 'Digite para buscar…';
+    const noun = opts.noun || 'resultado';
+    const MAX = opts.max || 30;
+    const norm = x => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const uid = 'ss_' + Math.random().toString(36).slice(2, 8);
+
+    const wrap = document.createElement('div');
+    wrap.className = 'ss-wrap';
+    const input = document.createElement('input');
+    input.type = 'text'; input.className = 'ss-input'; input.autocomplete = 'off';
+    input.placeholder = placeholder;
+    input.setAttribute('role', 'combobox');
+    input.setAttribute('aria-autocomplete', 'list');
+    input.setAttribute('aria-expanded', 'false');
+    input.setAttribute('aria-controls', uid);
+    const list = document.createElement('div');
+    list.className = 'ss-list'; list.id = uid; list.hidden = true;
+    list.setAttribute('role', 'listbox');
+    wrap.append(input, list);
+    select.before(wrap);
+    select.style.display = 'none';
+    select.tabIndex = -1;
+
+    const label = () => select.value ? (select.selectedOptions[0]?.text || '') : '';
+    const sync = () => { input.value = label(); };
+    // Quando o app muda o valor por código, o texto do campo acompanha.
+    const desc = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
+    Object.defineProperty(select, 'value', {
+      configurable: true,
+      get() { return desc.get.call(select); },
+      set(v) { desc.set.call(select, v); sync(); }
+    });
+    sync();
+
+    let shown = [], active = -1;
+    const isOpen = () => !list.hidden;
+    const close = () => { list.hidden = true; input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant'); };
+    const open = () => { list.hidden = false; input.setAttribute('aria-expanded', 'true'); };
+    const paintActive = () => {
+      [...list.querySelectorAll('.ss-opt')].forEach((el, i) => {
+        el.classList.toggle('on', i === active);
+        el.setAttribute('aria-selected', i === active ? 'true' : 'false');
+        if (i === active) { input.setAttribute('aria-activedescendant', el.id); el.scrollIntoView?.({ block: 'nearest' }); }
+      });
+    };
+    function render() {
+      const raw = input.value.trim();
+      const query = norm(raw === label().trim() ? '' : raw);
+      list.innerHTML = '';
+      shown = [];
+      if (!query) {
+        list.innerHTML = `<div class="ss-hint">Digite o nome para buscar.</div>`;
+        active = -1; return;
+      }
+      const words = query.split(/\s+/).filter(Boolean);
+      const all = [...select.options].filter(o => o.value !== '').map(o => ({ v: o.value, t: o.text, n: norm(o.text) }))
+        .filter(o => words.every(w => o.n.includes(w)))
+        .sort((a, b) => (b.n.startsWith(query) - a.n.startsWith(query)) || a.t.localeCompare(b.t, 'pt-BR'));
+      shown = all.slice(0, MAX);
+      list.innerHTML = shown.map((o, i) => `<div class="ss-opt" role="option" id="${uid}_${i}" data-v="${mpEscapeHtml(o.v)}">${mpEscapeHtml(o.t)}</div>`).join('')
+        + (all.length > MAX ? `<div class="ss-hint">Mais ${all.length - MAX} ${noun}s. Continue digitando para refinar.</div>` : '')
+        + (!all.length ? `<div class="ss-hint">Nenhum ${noun} encontrado.</div>` : '');
+      active = shown.length ? 0 : -1;
+      paintActive();
+    }
+    function choose(v) {
+      select.value = v;
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+      close();
+    }
+    input.addEventListener('focus', () => { input.select(); render(); open(); });
+    input.addEventListener('input', () => { render(); open(); });
+    input.addEventListener('keydown', e => {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (!isOpen()) { render(); open(); }
+        if (shown.length) { active = (active + (e.key === 'ArrowDown' ? 1 : -1) + shown.length) % shown.length; paintActive(); }
+      } else if (e.key === 'Enter') {
+        if (isOpen() && shown[active]) { e.preventDefault(); choose(shown[active].v); }
+      } else if (e.key === 'Escape' && isOpen()) {
+        e.preventDefault(); e.stopPropagation(); close(); sync();
+      }
+    });
+    input.addEventListener('blur', () => {
+      close();
+      if (!input.value.trim()) {
+        if (select.value !== '') { select.value = ''; select.dispatchEvent(new Event('change', { bubbles: true })); }
+      } else sync();
+    });
+    // mousedown (e não click) para escolher antes de o campo perder o foco
+    list.addEventListener('mousedown', e => {
+      const el = e.target.closest('.ss-opt');
+      e.preventDefault();
+      if (el) choose(el.dataset.v);
+    });
+  };
+
   logQuestions = function (id = null, presetCon = '', presetTheme = '') {
-    if (id) return openLegacy(id, presetCon, presetTheme);
+    if (id) {
+      const result = openLegacy(id, presetCon, presetTheme);
+      const dialogs = document.querySelectorAll('dialog.question-log-dialog');
+      mpSearchSelect(dialogs[dialogs.length - 1]?.querySelector('#ql_theme'), { placeholder: 'Digite o nome do tema', noun: 'tema' });
+      return result;
+    }
     return openRegister(presetCon, presetTheme);
   };
 
@@ -57,6 +165,7 @@
     d.addEventListener('close', () => d.remove());
 
     const $ = id => d.querySelector('#rg_' + id);
+    mpSearchSelect($('theme'), { placeholder: 'Digite o nome do tema', noun: 'tema' });
     const chosen = () => con($('con').value);
 
     function refreshStudy() {

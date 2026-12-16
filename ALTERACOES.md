@@ -23,6 +23,11 @@
 - Editar um lançamento antigo continua abrindo o diálogo original (nada foi perdido).
 - Novo arquivo: `registrar.js` (já incluído no index.html e no cache do app).
 
+## Ajuste — busca de tema de residência (feito)
+- No diálogo de questões (novo "Registrar" e o antigo "Editar registro"), o campo **Tema de residência** deixou de ser uma lista com todos os temas: agora você **digita** e aparecem só os que combinam (ignora acentos e maiúsculas; até 30 resultados).
+- Setas e Enter escolhem pelo teclado; apagar o texto e sair remove o vínculo; Esc fecha a lista sem fechar o diálogo.
+- O select original continua por trás guardando o valor, então o resto do app não mudou.
+
 ## Próximas partes (sugeridas)
 
 
