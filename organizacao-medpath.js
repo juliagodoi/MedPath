@@ -92,7 +92,7 @@
               <button class="b2" onclick="deleteLog('${log.id}')">Excluir</button></div></div>`;
           }).join('')}</section>`).join('')}</div></details>`;
     });
-    return page.slice(0, index) + `<div class="card"><h3>Questões por matéria</h3>
+    return page.slice(0, index) + `<div class="card"><h3>Questões por disciplina</h3>
       ${groups.length ? groups.join('') : '<div class="q-empty">As matérias aparecerão aqui quando você lançar um bloco de questões.</div>'}</div>`;
   };
 })();

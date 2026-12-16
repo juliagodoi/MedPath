@@ -209,7 +209,7 @@
     const history = (S.hist || []).filter(x => x.ev?.startsWith('Revisão concluída'))
       .slice(-20).reverse();
     return `<div class="row"><h1 class="gr" style="margin:0">Minhas revisões</h1>
-      <button class="b2" onclick="to('cronograma')">Ver calendário</button></div>
+      <button class="b2" onclick="TB['crono']='agenda';go()">Ver calendário</button></div>
       <p class="mu">Marque uma revisão apenas depois de realizá-la. Se o dia passar sem confirmação, ela volta para hoje e as próximas datas são recalculadas. Nada é marcado automaticamente.</p>
       <div class="grid mp-revision-stats"><div class="card"><small>Para fazer hoje</small><div class="big">${todayList.length}</div></div>
       <div class="card"><small>Reagendadas</small><div class="big">${rescheduled}</div></div>
@@ -221,18 +221,32 @@
         : '<p class="review-empty">Nenhuma revisão marcada como feita ainda.</p>'}</div>`;
   };
 
-  // Uma aba principal própria, sem replicar revisões dentro de Questões.
-  if (!NAV.some(([id]) => id === 'revisoes')) {
-    const calendarIndex = NAV.findIndex(([id]) => id === 'cronograma');
-    NAV.splice(calendarIndex < 0 ? NAV.length : calendarIndex + 1, 0, ['revisoes', 'Revisões']);
-  }
   // CR é o calendário original; a função continua chamando mcCalendar dinamicamente.
-  V.cronograma = () => CR();
+  // Agenda = Calendário + Revisões (uma única aba principal).
+  V.cronograma = () => sec('crono', [['agenda', 'Calendário'], ['rev', 'Revisões']],
+    { agenda: () => CR(), rev: () => V.revisoes() });
+
+  // Contador de revisões de hoje/atrasadas na aba Agenda.
+  function mpNavBadge() {
+    try {
+      const n = mcAutoRevisions().filter(r => !r.done && r.due <= D()).length;
+      const link = document.querySelector('#n a[href="#cronograma"]');
+      if (link && n) link.insertAdjacentHTML('beforeend',
+        `<span class="nb" role="img" aria-label="${n} ${n === 1 ? 'revisão' : 'revisões'} para hoje">${n}</span>`);
+    } catch (e) { console.warn('Contador de revisões indisponível', e); }
+  }
 
   const previousGo = go;
-  go = function () { previousGo(); updateDayDialog(); };
-  addEventListener('focus', () => { if (location.hash === '#revisoes') go(); });
+  go = function () {
+    // Endereços antigos continuam funcionando.
+    const h = location.hash.slice(1);
+    if (h === 'revisoes') { TB.crono = 'rev'; location.hash = 'cronograma'; return; }
+    if (h === 'desempenho') { TB.inicio = 'd'; location.hash = 'inicio'; return; }
+    previousGo(); updateDayDialog(); mpNavBadge();
+  };
+  const inReviews = () => location.hash === '#cronograma' && TB.crono === 'rev';
+  addEventListener('focus', () => { if (inReviews()) go(); });
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && location.hash === '#revisoes') go();
+    if (!document.hidden && inReviews()) go();
   });
 })();

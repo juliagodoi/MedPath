@@ -225,3 +225,17 @@ main a:not(.drive-file):focus-visible{outline:2px solid var(--p);outline-offset:
 /* Ações discretas para editar e excluir conteúdos */
 .cr summary button.x{font-size:16px;min-width:25px;min-height:28px;display:inline-flex;align-items:center;justify-content:center;flex:none;opacity:.72}
 .cr summary button.x:hover,.cr summary button.x:focus-visible{opacity:1;color:var(--p)}
+
+/* ===== Parte 1: navegação (5 abas), contador, toques maiores, status sem sobreposição ===== */
+nav a{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.nb{background:var(--r);color:#fff;border-radius:99px;font-size:11px;font-weight:600;line-height:1;padding:3px 7px;min-width:20px;text-align:center}
+nav a.on .nb{background:#fff;color:var(--p)}
+main{padding-top:48px}
+body #session{top:calc(8px + env(safe-area-inset-top,0px))}
+.cr summary .x{min-width:36px;min-height:36px;font-size:17px}
+.cr summary .x + .x{margin-left:6px}
+@media(max-width:800px){
+  nav{justify-content:space-around;overflow-x:visible;gap:2px}
+  nav a{flex:1;justify-content:center;gap:4px;padding:10px 2px;font-size:13px;text-align:center}
+}
+
